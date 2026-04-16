@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- On http://localhost dev servers, Klaviyo may call http://a.klaviyo.com (redirects to https), which breaks CORS preflight. This upgrades those requests to https first. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="upgrade-insecure-requests"
+    />
+    <title>Subscribe</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f6f4;
+        --fg: #1a1a18;
+        --muted: #5c5c58;
+        --card: #fff;
+        --border: #e2e2de;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121211;
+          --fg: #f2f2f0;
+          --muted: #a3a39e;
+          --card: #1c1c1a;
+          --border: #33332f;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        line-height: 1.5;
+      }
+      main {
+        max-width: 32rem;
+        margin: 0 auto;
+        padding: 3rem 1.25rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin: 0 0 0.5rem;
+      }
+      p.lead {
+        margin: 0 0 2rem;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+      }
+    </style>
+
+    <script
+      async
+      type="text/javascript"
+      src="https://static.klaviyo.com/onsite/js/YOUR_KLAVIYO_PUBLIC_KEY/klaviyo.js?company_id=YOUR_KLAVIYO_PUBLIC_KEY"
+    ></script>
+    <script type="text/javascript">
+      // Initialize Klaviyo object on page load
+      !(function () {
+        if (!window.klaviyo) {
+          window._klOnsite = window._klOnsite || [];
+          try {
+            window.klaviyo = new Proxy(
+              {},
+              {
+                get: function (n, i) {
+                  return "push" === i
+                    ? function () {
+                        var n;
+                        (n = window._klOnsite).push.apply(n, arguments);
+                      }
+                    : function () {
+                        for (
+                          var n = arguments.length, o = new Array(n), w = 0;
+                          w < n;
+                          w++
+                        )
+                          o[w] = arguments[w];
+                        var t =
+                            "function" == typeof o[o.length - 1]
+                              ? o.pop()
+                              : void 0,
+                          e = new Promise(function (n) {
+                            window._klOnsite.push(
+                              [i].concat(o, [
+                                function (i) {
+                                  (t && t(i), n(i));
+                                },
+                              ]),
+                            );
+                          });
+                        return e;
+                      };
+                },
+              },
+            );
+          } catch (n) {
+            ((window.klaviyo = window.klaviyo || []),
+              (window.klaviyo.push = function () {
+                var n;
+                (n = window._klOnsite).push.apply(n, arguments);
+              }));
+          }
+        }
+      })();
+    </script>
+
+    <script>
+      !(function (c, n) {
+        c[n] =
+          c[n] ||
+          function () {
+            (c[n].q = c[n].q || []).push(arguments);
+          };
+        ["trackClick", "trackLead", "trackSale"].forEach(function (t) {
+          c[n][t] = function () {
+            var a = Array.prototype.slice.call(arguments);
+            return c[n].apply(null, [t].concat(a));
+          };
+        });
+        var s = document.createElement("script");
+        s.defer = true;
+        s.src =
+          "https://www.dubcdn.com/analytics/script.site-visit.outbound-domains.conversion-tracking.js";
+        s.setAttribute(
+          "data-publishable-key",
+          "YOUR_DUB_PUBLISHABLE_KEY",
+        );
+        s.setAttribute(
+          "data-domains",
+          '{"refer": "your-dub-shortlink-domain.com", "outbound": ["your-site-domain.com"]}',
+        );
+        document.head.appendChild(s);
+      })(window, "dubAnalytics");
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>Stay in the loop</h1>
+      <p class="lead">Sign up below. We’ll only send what matters.</p>
+      <div class="card">
+        <div class="klaviyo-form-YOUR_KLAVIYO_FORM_ID"></div>
+      </div>
+    </main>
+    <script>
+      function getDubClickId() {
+        try {
+          var d = window._dubAnalytics;
+          if (d && d.c && typeof d.c.get === "function") {
+            var raw = d.c.get(d.i || "dub_id");
+            if (raw) {
+              try {
+                return decodeURIComponent(raw).trim();
+              } catch (e) {
+                return String(raw).trim();
+              }
+            }
+          }
+        } catch (err) {}
+        try {
+          var m = document.cookie.match(/(?:^|; )dub_id=([^;]*)/);
+          return m ? decodeURIComponent(m[1]).trim() : "";
+        } catch (err2) {
+          return "";
+        }
+      }
+
+      window.addEventListener("klaviyoForms", function (e) {
+        if (e.detail.type !== "submit") return;
+        var meta = e.detail.metaData || {};
+        var name = meta.$first_name || meta.first_name || "";
+        var email = meta.$email || meta.email || "";
+        var phone = meta.$phone_number || meta.phone || "";
+        var customerExternalId = email || phone;
+        if (!customerExternalId) return;
+
+        var payload = JSON.stringify({
+          email: email,
+          name: name,
+          phone: phone,
+          customerExternalId: customerExternalId,
+          clickId: getDubClickId(),
+        });
+        try {
+          sessionStorage.setItem("dub_klaviyo_lead", payload);
+          localStorage.setItem("dub_klaviyo_lead", payload);
+        } catch (err) {}
+      });
+    </script>
+  </body>
+</html>
